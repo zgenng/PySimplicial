@@ -2,7 +2,7 @@
 
 **A Python library for computational simplicial topology, simplicial maps, contiguity, and simplicial Lusternik–Schnirelmann category.**
 
-PySimplicial provides tools for constructing and analyzing finite abstract simplicial complexes, studying strong homotopy properties, and computing simplicial topological invariants. It includes exact algorithms for simplicial category and contiguity distance, along with CPU and optional CUDA-assisted methods for the simplicial geometric category.
+PySimplicial provides tools for constructing and analyzing finite abstract simplicial complexes, studying strong homotopy properties, and computing simplicial topological invariants. It includes exact algorithms for simplicial category and contiguity distance, along with CPU and optional CUDA-assisted methods for simplicial category and simplicial geometric category.
 
 ## Features
 
@@ -13,14 +13,20 @@ PySimplicial provides tools for constructing and analyzing finite abstract simpl
 - **Contiguity:** Direct contiguity, contiguity classes, chains, and distance.
 - **Simplicial LS category:** Computation of `scat` and `gscat`.
 - **Exact computation:** Categorical covers, certificates, and rigorous bounds.
-- **Optional CUDA acceleration:** GPU-assisted geometric category computations.
+- **Optional CUDA acceleration:** GPU-assisted `scat` contiguity searches and `gscat` computations.
 - **Datasets and visualization:** Graph families, triangulated manifolds, random and Vietoris–Rips complexes, 2D and interactive 3D plots.
 
 ## Installation
 
 Requires **Python 3.10+** and **NumPy 1.24+**.
 
-Install directly from GitHub:
+Install from PyPI:
+
+```bash
+python -m pip install pysimplicial
+```
+
+Or install directly from GitHub:
 
 ```bash
 python -m pip install git+https://github.com/zgenng/PySimplicial.git
@@ -44,11 +50,9 @@ python -m pip install -e ".[cuda12]"    # CUDA 12
 python -m pip install -e ".[cuda13]"    # CUDA 13
 ```
 
-CUDA requires a compatible NVIDIA GPU and driver. Once the package is published to PyPI, the intended command is:
-
-```bash
-pip install pysimplicial
-```
+CUDA requires a compatible NVIDIA GPU and driver. For an installed PyPI release,
+add the matching extra with `python -m pip install "pysimplicial[cuda12]"` or
+`python -m pip install "pysimplicial[cuda13]"`.
 
 ## Quick start
 
@@ -123,6 +127,13 @@ print(result.value)  # 1
 print(result.cover)
 print(result.chains)
 ```
+
+`scat(K, backend="cuda")` uses CUDA for batches of contiguity moves.
+The CPU assembles the exact cover and checks its chains. Set `backend="auto"`
+to use the CPU when CUDA is unavailable, a connected component has more than
+64 vertices, or a batch is small. The default is `backend="cpu"`. Use
+`device_id` to select a CUDA device and `batch_size` to cap the number of maps
+per batch. An exhausted search limit raises `SearchLimitExceeded`.
 
 ### Geometric category
 
@@ -264,7 +275,7 @@ Bug reports, suggestions, and contributions are welcome. Please open an [issue](
 
 PySimplicial is an evolving research-oriented project. Public APIs and algorithms may change as development continues.
 
-**Current source version:** `0.2.0`
+**Current source version:** `0.2.1`
 
 ## Author
 
